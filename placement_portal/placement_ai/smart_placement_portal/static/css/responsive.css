@@ -1,0 +1,229 @@
+/* ─── GLOBAL RESPONSIVENESS OVERRIDES ─── */
+/* These rules are intended to be ADDED to existing pages without modifying original CSS */
+
+:root {
+    --mobile-nav-bg: #ffffff;
+}
+
+/* ── Prevent Horizontal Scroll ── */
+html, body {
+    overflow-x: hidden !important;
+    width: 100vw;
+    position: relative;
+}
+
+/* ── Navbar & Mobile Menu ── */
+@media (max-width: 1024px) {
+    /* Tablet specific adjustments */
+    .feat-grid, .features-grid, .stat-cards, .insights-grid, .topic-grid, .journey-grid {
+        grid-template-columns: 1fr 1fr !important;
+    }
+}
+
+@media (max-width: 900px) {
+    /* Handle both 'nav' and '.navbar' tags */
+    nav, .navbar {
+        padding: 0 16px !important;
+        position: sticky !important;
+        top: 0;
+        z-index: 2500 !important;
+        height: auto !important;
+        min-height: 62px;
+        flex-wrap: wrap;
+        width: 100% !important;
+    }
+
+    /* Hide links by default on mobile */
+    .nav-links, .navbar-links {
+        display: none !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        background: var(--surface, #fff);
+        position: absolute;
+        top: 62px;
+        left: 0;
+        right: 0;
+        padding: 20px !important;
+        gap: 10px !important;
+        border-bottom: 2px solid var(--teal);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        z-index: 999;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    /* Checkbox hack to show menu */
+    #menu-toggle:checked ~ .nav-links,
+    #menu-toggle:checked ~ .navbar-links {
+        display: flex !important;
+    }
+
+    /* Show hamburger icon */
+    .menu-icon {
+        display: block !important;
+        font-size: 24px;
+        color: var(--teal);
+        cursor: pointer;
+        padding: 10px;
+        order: 2;
+    }
+
+    .navbar-brand, .nav-logo {
+        max-width: 75% !important;
+        font-size: 0.95rem !important;
+        white-space: normal !important;
+        line-height: 1.2;
+    }
+
+    @media (max-width: 480px) {
+        .navbar-brand, .nav-logo {
+            font-size: 0.85rem !important;
+        }
+        .nav-cta .btn-ghost {
+            display: none !important;
+        }
+        .nav-cta .btn-primary {
+            padding: 7px 14px !important;
+            font-size: 0.8rem !important;
+        }
+    }
+
+    .navbar-right, .nav-cta {
+        order: 3;
+    }
+
+    /* Comm AI Specific overrides */
+    .chat-layout {
+        width: 100% !important;
+        margin: 0 !important;
+        height: calc(100vh - 62px) !important;
+        border-radius: 0 !important;
+    }
+    .intro-container {
+        width: 95% !important;
+        padding: 20px !important;
+    }
+}
+
+/* ── Grids & Layouts ── */
+@media (max-width: 768px) {
+    /* Comprehensive list of grids and flex containers to stack */
+    .feat-grid, .features-grid, .grid, .stat-cards, .dashboard-grid, .dash-grid, 
+    .projects-grid, .insights-grid, .test-grid, .topic-grid, .journey-grid,
+    .skill-gap-grid, .company-grid, .interview-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .main, .hero-inner, .agent-inner, .highlight-inner, .form-row, .result-top,
+    .hero-actions, .actions, .card-actions, .confirm-actions, .skills-row,
+    .page-header, .progress-header, .rec-card-top, .card-top, .skill-inline-row,
+    .sc-level-row, .level-radios {
+        grid-template-columns: 1fr !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+    }
+
+    /* Fix widths */
+    .main, .container, .page-wrapper {
+        width: 100% !important;
+        padding: 20px 16px !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .hero-visual, .hero-illus, .navbar-spacer, .navbar-right div[style*="width: 42px"], 
+    .navbar-right div[style*="width: 40px"] {
+        display: none !important;
+    }
+
+    /* Hero adjustments */
+    .hero {
+        padding: 40px 16px !important;
+        text-align: center;
+    }
+    .hero h1 {
+        font-size: 2.2rem !important;
+    }
+    .hero-actions {
+        align-items: center;
+    }
+    .hero-actions .btn {
+        width: 100% !important;
+    }
+
+    /* Padding adjustments */
+    body {
+        padding-top: 0 !important;
+    }
+
+    /* Profile modal & other boxes */
+    .profile-modal, .modal-box, .confirm-box, .intro-container {
+        width: 95% !important;
+        margin: 10px auto !important;
+        padding: 24px 16px !important;
+        border-radius: 16px !important;
+        height: auto !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+    }
+
+    .profile-modal-body, .modal-body {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* ── Home Page & Jobs Page Overrides ── */
+    .hero-stats {
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 20px !important;
+    }
+    
+    .tl-item {
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+    
+    .timeline-wrap::before {
+        left: 20px !important;
+    }
+    
+    .tl-num-wrap {
+        flex-direction: row !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+    
+    .tl-num {
+        width: 40px !important;
+        height: 40px !important;
+        font-size: 16px !important;
+    }
+    
+    .company-section {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+    
+    .job-card {
+        padding: 20px 16px !important;
+    }
+    
+    .meta-row {
+        gap: 8px !important;
+    }
+    
+    .meta-chip {
+        font-size: 0.75rem !important;
+        padding: 5px 10px !important;
+    }
+}
+
+/* ── Utility ── */
+.menu-toggle-input {
+    display: none;
+}
+
+.menu-icon {
+    display: none;
+}

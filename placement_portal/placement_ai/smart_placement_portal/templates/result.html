@@ -1,0 +1,962 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Result - Smart Placement Portal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+<style>
+:root {
+  --teal:       #0aa3b5;
+  --teal-dark:  #088a9a;
+  --teal-dim:   rgba(10,163,181,0.12);
+  --ink:        #0d1b2a;
+  --slate:      #3a4a5c;
+  --muted:      #7a8fa8;
+  --surface:    #ffffff;
+  --bg:         #eaf1f6;
+  --border:     #d6e4ed;
+  --gradient:   linear-gradient(135deg, #0aa3b5 0%, #088a9a 100%);
+  --glow:       0 0 40px rgba(10,163,181,0.12);
+  --green:      #22c55e;
+  --green-dim:  rgba(34,197,94,0.10);
+  --yellow:     #f59e0b;
+  --yellow-dim: rgba(245,158,11,0.10);
+  --red:        #ef4444;
+  --red-dim:    rgba(239,68,68,0.10);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 20%,rgba(10,163,181,0.06) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 90% 80%,rgba(8,138,154,0.06) 0%,transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.navbar {
+  position:sticky; top:0; z-index:100;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:0 32px; height:62px;
+  background:rgba(255,255,255,0.92); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 8px rgba(10,163,181,0.07);
+}
+.navbar-brand {
+  font-family:'Syne',sans-serif;
+  font-weight:800; 
+  font-size:1.1rem;
+  color:#0aa3b5; 
+  white-space:nowrap; 
+  display:flex; align-items:center;
+  gap:8px;
+}
+.navbar-links { display:flex; align-items:center; gap:4px; }
+.navbar-links a {
+  color:var(--muted); text-decoration:none; font-size:0.8rem; font-weight:500;
+  padding:6px 12px; border-radius:8px; transition:all 0.2s; white-space:nowrap;
+}
+.navbar-links a:hover { color:var(--slate); background:var(--teal-dim); }
+.navbar-links a.active { color:var(--teal); background:var(--teal-dim); }
+
+.main { position:relative; z-index:1; max-width:720px; margin:0 auto; padding:50px 24px 60px; }
+
+/* SCORE HERO */
+.score-hero {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:24px; padding:48px 36px 40px; text-align:center;
+  box-shadow:var(--glow); animation:fadeUp 0.5s ease both; margin-bottom:24px;
+}
+.score-ring-wrap { position:relative; width:150px; height:150px; margin:0 auto 24px; }
+.score-ring-wrap svg { transform:rotate(-90deg); width:150px; height:150px; }
+.score-ring-wrap .ring-track { fill:none; stroke:var(--border); stroke-width:10; }
+.score-ring-wrap .ring-fill {
+  fill:none; stroke-width:10; stroke-linecap:round;
+  stroke-dasharray:345; stroke-dashoffset:345;
+  transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1), stroke 0.3s ease;
+}
+.score-ring-center {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:2px;
+}
+.score-number { font-family:'Syne',sans-serif; font-size:2.4rem; font-weight:800; line-height:1; color:var(--ink); }
+.score-total  { font-size:0.78rem; color:var(--muted); font-weight:500; }
+
+.grade-badge {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:7px 20px; border-radius:99px;
+  font-family:'Syne',sans-serif; font-size:0.88rem; font-weight:700; margin-bottom:16px;
+}
+.grade-badge.excellent { background:var(--green-dim); color:var(--green); border:1px solid rgba(34,197,94,0.25); }
+.grade-badge.good      { background:var(--teal-dim);  color:var(--teal); border:1px solid rgba(10,163,181,0.25); }
+.grade-badge.average   { background:var(--yellow-dim);color:var(--yellow);border:1px solid rgba(245,158,11,0.25); }
+.grade-badge.poor      { background:var(--red-dim);   color:var(--red);  border:1px solid rgba(239,68,68,0.25); }
+
+.score-hero h2 { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; color:var(--ink); margin-bottom:8px; }
+.score-hero p  { font-size:0.88rem; color:var(--muted); line-height:1.6; }
+
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:28px; }
+.stat-box { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px 10px; text-align:center; }
+.stat-box-val { font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; margin-bottom:4px; }
+.stat-box-key { font-size:0.72rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em; }
+
+/* PROCTOR REPORT */
+.proctor-report {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:24px; box-shadow:var(--glow);
+  animation:fadeUp 0.5s 0.08s ease both; margin-bottom:24px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.proctor-report-left { display:flex; align-items:center; gap:14px; }
+.proctor-report-icon {
+  width:44px; height:44px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+}
+.proctor-report-info h4 { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:800; color:var(--ink); margin-bottom:2px; }
+.proctor-report-info p { font-size:0.75rem; color:var(--muted); }
+.proctor-status-pill { padding:6px 14px; border-radius:99px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; }
+.status-trusted { background:var(--green-dim); color:var(--green); border:1px solid rgba(34,197,94,0.3); }
+.status-flagged { background:var(--red-dim);   color:var(--red);   border:1px solid rgba(239,68,68,0.3); }
+
+/* ACTIONS */
+.actions-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:28px; box-shadow:var(--glow);
+  animation:fadeUp 0.5s 0.1s ease both; margin-bottom:20px;
+}
+.actions-card h3 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:var(--ink); margin-bottom:16px; }
+.actions-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.action-btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:12px; border-radius:12px; font-family:'Syne',sans-serif;
+  font-size:0.82rem; font-weight:700; text-decoration:none; cursor:pointer;
+  border:none; transition:all 0.2s;
+}
+.action-btn.primary   { background:var(--gradient); color:white; box-shadow:0 4px 16px rgba(10,163,181,0.3); }
+.action-btn.primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(10,163,181,0.4); }
+.action-btn.secondary { background:var(--teal-dim); color:var(--teal); border:1px solid rgba(10,163,181,0.25); }
+.action-btn.secondary:hover { background:rgba(10,163,181,0.2); }
+.action-btn.outline   { background:var(--bg); color:var(--slate); border:1px solid var(--border); }
+.action-btn.outline:hover { background:var(--border); }
+
+/* ANSWER REVIEW */
+.review-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:28px; box-shadow:var(--glow);
+  animation:fadeUp 0.5s 0.15s ease both; margin-bottom:20px;
+}
+.review-card h3 {
+  font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;
+  color:var(--ink); margin-bottom:6px;
+  display:flex; align-items:center; gap:8px;
+}
+.review-subtitle { font-size:0.8rem; color:var(--muted); margin-bottom:20px; }
+.review-legend { display:flex; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+.legend-item { display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:600; color:var(--slate); }
+.legend-dot { width:12px; height:12px; border-radius:50%; }
+.legend-dot.correct { background:var(--green); }
+.legend-dot.wrong   { background:var(--red); }
+
+.q-review {
+  border:1px solid var(--border); border-radius:14px;
+  padding:16px 18px; margin-bottom:12px;
+}
+.q-review:last-child { margin-bottom:0; }
+.q-review.correct-ans { border-color:rgba(34,197,94,0.4); background:rgba(34,197,94,0.03); }
+.q-review.wrong-ans   { border-color:rgba(239,68,68,0.35); background:rgba(239,68,68,0.03); }
+.q-review.skipped-ans { border-color:rgba(245,158,11,0.35); background:rgba(245,158,11,0.03); }
+
+.q-review-header { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px; }
+.q-num-badge {
+  font-family:'Syne',sans-serif; font-size:0.7rem; font-weight:800;
+  width:26px; height:26px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;
+}
+.q-num-badge.correct { background:var(--green-dim); color:var(--green); }
+.q-num-badge.wrong   { background:var(--red-dim);   color:var(--red); }
+.q-num-badge.skipped { background:var(--yellow-dim);color:var(--yellow); }
+.q-review-text { font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:700; color:var(--ink); line-height:1.45; flex:1; }
+.q-status-icon { font-size:0.9rem; flex-shrink:0; margin-top:2px; }
+.q-status-icon.correct { color:var(--green); }
+.q-status-icon.wrong   { color:var(--red); }
+.q-status-icon.skipped { color:var(--yellow); }
+
+.q-options-grid { display:flex; flex-direction:column; gap:6px; }
+.q-opt {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 12px; border-radius:10px; font-size:0.8rem;
+  border:1.5px solid transparent;
+}
+.q-opt-label {
+  font-family:'Syne',sans-serif; font-size:0.68rem; font-weight:800;
+  width:22px; height:22px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; background:var(--bg); color:var(--muted);
+}
+.q-opt.correct-opt { background:var(--green-dim); border-color:rgba(34,197,94,0.4); color:#15803d; font-weight:600; }
+.q-opt.correct-opt .q-opt-label { background:var(--green); color:white; }
+.q-opt.wrong-opt   { background:var(--red-dim);   border-color:rgba(239,68,68,0.3);  color:#b91c1c; font-weight:600; }
+.q-opt.wrong-opt   .q-opt-label { background:var(--red);   color:white; }
+.q-opt-badge { margin-left:auto; flex-shrink:0; font-size:0.62rem; font-weight:700; padding:2px 8px; border-radius:99px; }
+.q-opt.correct-opt .q-opt-badge { background:var(--green); color:white; }
+.q-opt.wrong-opt   .q-opt-badge { background:var(--red);   color:white; }
+
+.q-skipped-note {
+  margin-top:10px; padding:8px 12px;
+  background:var(--yellow-dim); border:1px dashed rgba(245,158,11,0.4);
+  border-radius:10px; font-size:0.78rem; color:#92400e;
+  display:flex; align-items:center; gap:7px;
+}
+
+/* TIPS */
+.tips-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:24px; box-shadow:var(--glow);
+  animation:fadeUp 0.5s 0.2s ease both; margin-bottom:24px;
+}
+.tips-card h3 { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; color:var(--ink); margin-bottom:14px; }
+.tip-row {
+  display:flex; align-items:flex-start; gap:10px;
+  font-size:0.82rem; color:var(--slate); line-height:1.6;
+  padding:10px 0; border-bottom:1px solid var(--border);
+}
+.tip-row:last-child { border-bottom:none; }
+.tip-row i { color:var(--teal); font-size:0.75rem; margin-top:3px; flex-shrink:0; }
+
+/* ══════════════════════════════════════
+   AI GENERATE BUTTON + SECTION
+══════════════════════════════════════ */
+.ai-generate-banner {
+  background: linear-gradient(135deg, #062a2e 0%, #0a3d44 40%, #0d1b2a 100%);
+  border: 1px solid rgba(10,163,181,0.35);
+  border-radius: 20px; padding: 32px 28px; text-align: center;
+  box-shadow: 0 8px 40px rgba(10,163,181,0.18);
+  animation: fadeUp 0.5s 0.25s ease both; margin-bottom: 24px;
+  position: relative; overflow: hidden;
+}
+.ai-generate-banner::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(10,163,181,0.18) 0%, transparent 60%);
+  pointer-events: none;
+}
+.ai-banner-icon {
+  font-size: 2rem; margin-bottom: 12px; display: block;
+  background: linear-gradient(135deg, #4dd9e8, #0aa3b5);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.ai-banner-title {
+  font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800;
+  color: white; margin-bottom: 8px;
+}
+.ai-banner-sub { font-size: 0.83rem; color: rgba(255,255,255,0.6); margin-bottom: 24px; line-height: 1.6; }
+.ai-generate-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #0aa3b5 0%, #088a9a 100%);
+  color: white; border: none; border-radius: 14px;
+  font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 800;
+  cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 4px 20px rgba(10,163,181,0.45);
+  letter-spacing: 0.2px;
+}
+.ai-generate-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(10,163,181,0.55); }
+.ai-generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.ai-generate-btn .btn-spinner {
+  width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+  display: none;
+}
+.ai-generate-btn.loading .btn-spinner { display: block; }
+.ai-generate-btn.loading .btn-icon { display: none; }
+
+/* AI QUESTIONS SECTION */
+.ai-questions-section {
+  display: none; animation: fadeUp 0.5s ease both; margin-bottom: 24px;
+}
+.ai-questions-section.visible { display: block; }
+.ai-questions-header {
+  background: linear-gradient(135deg, #062a2e, #0a3d44);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ai-questions-header-left { display: flex; align-items: center; gap: 12px; }
+.ai-q-icon {
+  width: 40px; height: 40px; border-radius: 11px;
+  background: linear-gradient(135deg, #0aa3b5, #088a9a);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1rem;
+}
+.ai-q-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; color: white; margin-bottom: 2px; }
+.ai-q-sub { font-size: 0.72rem; color: rgba(255,255,255,0.5); }
+.ai-q-count-badge {
+  background: rgba(10,163,181,0.25); color: #7de8f0;
+  border: 1px solid rgba(10,163,181,0.4); border-radius: 20px;
+  padding: 5px 14px; font-family: 'Syne', sans-serif;
+  font-size: 0.72rem; font-weight: 800;
+}
+
+/* LOADING STATE */
+.ai-loading-state {
+  background: var(--surface); border: 1px solid rgba(10,163,181,0.2);
+  border-top: none; border-radius: 0 0 20px 20px;
+  padding: 48px; text-align: center;
+}
+.ai-loading-pulse {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #0aa3b5, #088a9a);
+  margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1.4rem;
+  animation: aiPulse 1.5s ease-in-out infinite;
+}
+.ai-loading-text { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.ai-loading-sub { font-size: 0.8rem; color: var(--muted); }
+.ai-loading-bar {
+  width: 200px; height: 3px; background: var(--border); border-radius: 99px;
+  margin: 20px auto 0; overflow: hidden;
+}
+.ai-loading-bar-fill {
+  height: 100%; background: linear-gradient(90deg, #0aa3b5, #088a9a);
+  border-radius: 99px; animation: loadBar 2.5s ease-in-out infinite;
+}
+
+/* AI QUESTION CARDS */
+.ai-questions-body {
+  background: var(--surface); border: 1px solid rgba(10,163,181,0.15);
+  border-top: none; border-radius: 0 0 20px 20px; padding: 20px;
+}
+.ai-q-card {
+  border: 1.5px solid var(--border); border-radius: 16px;
+  margin-bottom: 12px; overflow: hidden; transition: border-color 0.2s;
+}
+.ai-q-card:last-child { margin-bottom: 0; }
+.ai-q-card:hover { border-color: rgba(10,163,181,0.35); }
+.ai-q-card-header {
+  padding: 16px 20px; cursor: pointer;
+  display: flex; align-items: flex-start; gap: 12px;
+  user-select: none;
+}
+.ai-q-num {
+  font-family: 'Syne', sans-serif; font-size: 0.68rem; font-weight: 800;
+  width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--teal-dim); color: var(--teal); margin-top: 1px;
+}
+.ai-q-text {
+  font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700;
+  color: var(--ink); line-height: 1.5; flex: 1;
+}
+.ai-q-reveal-hint {
+  font-size: 0.68rem; font-weight: 700; color: var(--teal);
+  background: var(--teal-dim); border: 1px solid rgba(10,163,181,0.25);
+  border-radius: 20px; padding: 3px 10px; white-space: nowrap; flex-shrink: 0;
+  margin-top: 2px; transition: all 0.2s;
+}
+.ai-q-card.revealed .ai-q-reveal-hint {
+  background: var(--green-dim); color: var(--green);
+  border-color: rgba(34,197,94,0.25);
+}
+.ai-q-reveal-hint i { font-size: 0.6rem; }
+
+/* Answer panel */
+.ai-q-answer-panel {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.ai-q-card.revealed .ai-q-answer-panel { max-height: 600px; }
+.ai-q-answer-inner {
+  padding: 0 20px 18px;
+  border-top: 1px solid var(--border);
+  margin-top: 0;
+}
+.ai-q-options-list { display: flex; flex-direction: column; gap: 7px; margin: 14px 0 14px; }
+.ai-q-opt {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 13px; border-radius: 11px;
+  font-size: 0.81rem; border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--slate);
+}
+.ai-q-opt.correct {
+  border-color: rgba(34,197,94,0.4); background: var(--green-dim);
+  color: #15803d; font-weight: 600;
+}
+.ai-q-opt-letter {
+  font-family: 'Syne', sans-serif; font-size: 0.65rem; font-weight: 800;
+  width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); color: var(--muted);
+}
+.ai-q-opt.correct .ai-q-opt-letter { background: var(--green); color: white; }
+.ai-q-correct-badge {
+  margin-left: auto; font-size: 0.6rem; font-weight: 800;
+  background: var(--green); color: white; padding: 2px 8px; border-radius: 99px;
+}
+.ai-q-explanation {
+  background: linear-gradient(135deg, rgba(10,163,181,0.07), rgba(10,163,181,0.03));
+  border: 1px solid rgba(10,163,181,0.2); border-radius: 12px;
+  padding: 12px 16px; margin-top: 4px;
+}
+.ai-q-explanation-label {
+  font-family: 'Syne', sans-serif; font-size: 0.65rem; font-weight: 800;
+  color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 5px;
+}
+.ai-q-explanation-text { font-size: 0.81rem; color: var(--slate); line-height: 1.65; }
+
+/* Error state */
+.ai-error-state {
+  background: var(--surface); border: 1px solid rgba(239,68,68,0.2);
+  border-top: none; border-radius: 0 0 20px 20px;
+  padding: 40px; text-align: center;
+}
+.ai-error-icon { font-size: 2rem; color: var(--red); margin-bottom: 12px; }
+.ai-error-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+.ai-error-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 20px; }
+.ai-retry-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 22px; border-radius: 10px; font-family: 'Syne', sans-serif;
+  font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #0aa3b5, #088a9a); color: white;
+  box-shadow: 0 4px 14px rgba(10,163,181,0.3); transition: all 0.2s;
+}
+.ai-retry-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(10,163,181,0.4); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes aiPulse {
+  0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(10,163,181,0.4); }
+  50% { transform: scale(1.08); box-shadow: 0 0 0 12px rgba(10,163,181,0); }
+}
+@keyframes loadBar { 0% { width:0; margin-left:0; } 50% { width:60%; margin-left:20%; } 100% { width:0; margin-left:100%; } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+@media(max-width:600px) {
+  .actions-grid { grid-template-columns:1fr; }
+  .score-hero { padding:32px 20px; }
+  .proctor-report { flex-direction:column; align-items:flex-start; }
+  .ai-questions-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<script>
+  const URL_TEST      = "{% url 'test' %}";
+  const URL_RESULT    = "{% url 'result' %}";
+  const URL_COMPANIES = "{% url 'companies' %}";
+  const URL_DASHBOARD = "{% url 'dashboard' %}";
+</script>
+
+<nav class="navbar">
+  <div class="navbar-brand"><i class="fas fa-bullseye"></i> Smart Placement Portal</div>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle-input">
+  <label for="menu-toggle" class="menu-icon"><i class="fas fa-bars"></i></label>
+  <div class="navbar-links">
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <a href="{% url 'companies' %}">Companies</a>
+    <a href="{% url 'upload_resume' %}">Resume</a>
+    <a href="{% url 'recommendations' %}">Recs</a>
+    <a href="{% url 'test' %}" class="active">Test</a>
+    <a href="{% url 'interview_results' %}">Interviews</a>
+    <a href="{% url 'communication_skills' %}">Comm AI</a>
+    <a href="{% url 'projects' %}">Projects</a>
+    <a href="{% url 'jobs' %}">Jobs</a>
+  </div>
+  <div class="navbar-right"><div style="width:42px;"></div></div>
+</nav>
+
+<div class="main">
+
+  <!-- SCORE HERO -->
+  <div class="score-hero">
+    <div class="score-ring-wrap">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring-track" cx="60" cy="60" r="55"/>
+        <circle class="ring-fill"  cx="60" cy="60" r="55" id="ringFill"/>
+      </svg>
+      <div class="score-ring-center">
+        <span class="score-number" id="scoreNum">0</span>
+        <span class="score-total"  id="scoreTotal">/10</span>
+      </div>
+    </div>
+    <div class="grade-badge" id="gradeBadge"><i class="fas fa-star"></i><span id="gradeText">—</span></div>
+    <h2 id="resultHeading">Test Complete!</h2>
+    <p  id="resultMsg">Here's how you did on the practice test.</p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-box-val" id="statCorrect" style="color:var(--green);">0</div>
+        <div class="stat-box-key">Correct</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="statWrong" style="color:var(--red);">0</div>
+        <div class="stat-box-key">Wrong</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="statPct" style="color:var(--teal);">0%</div>
+        <div class="stat-box-key">Score %</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCTOR REPORT -->
+  <div class="proctor-report">
+    <div class="proctor-report-left">
+      <div class="proctor-report-icon" id="proctorIcon"><i class="fas fa-shield-halved"></i></div>
+      <div class="proctor-report-info">
+        <h4 id="proctorTitle">AI Proctoring Report</h4>
+        <p  id="proctorDesc">Analyzing session integrity...</p>
+      </div>
+    </div>
+    <div class="proctor-status-pill" id="proctorStatus">—</div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions-card">
+    <h3>What would you like to do next?</h3>
+    <div class="actions-grid">
+      <a id="retryBtn"     href="#" class="action-btn primary"><i class="fas fa-rotate-right"></i> Retry This Topic</a>
+      <a id="companiesBtn" href="#" class="action-btn secondary"><i class="fas fa-building"></i> Back to Companies</a>
+      <a id="allTestsBtn"  href="#" class="action-btn outline"><i class="fas fa-list"></i> All Practice Tests</a>
+      <a id="dashboardBtn" href="#" class="action-btn outline"><i class="fas fa-gauge-high"></i> Dashboard</a>
+    </div>
+  </div>
+
+  <!-- ANSWER REVIEW -->
+  <div class="review-card">
+    <h3><i class="fas fa-clipboard-list" style="color:var(--teal);font-size:0.9rem;"></i> Answer Review</h3>
+    <p class="review-subtitle">Every question — your answer, the correct answer, at a glance.</p>
+    <div class="review-legend">
+      <div class="legend-item"><div class="legend-dot correct"></div><span>Correct answer</span></div>
+      <div class="legend-item"><div class="legend-dot wrong"></div><span>Your wrong answer</span></div>
+    </div>
+    <div id="answerReview"></div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips-card">
+    <h3>📚 Tips to Improve</h3>
+    <div id="tipsContainer"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       AI GENERATE MORE QUESTIONS BANNER
+  ══════════════════════════════════════ -->
+  <div class="ai-generate-banner">
+    <span class="ai-banner-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
+    <div class="ai-banner-title">Want More Practice?</div>
+    <div class="ai-banner-sub">
+      Generate <strong style="color:rgba(255,255,255,0.9);">50 fresh AI-created questions</strong> tailored exactly to your topic.<br>
+      Answers are hidden — click any question to reveal the answer with a full explanation.
+    </div>
+    <button class="ai-generate-btn" id="aiGenerateBtn" onclick="generateAIQuestions()">
+      <div class="btn-spinner"></div>
+      <i class="fas fa-wand-magic-sparkles btn-icon"></i>
+      Generate More Practice Questions with AI
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       AI QUESTIONS SECTION (shown after generate)
+  ══════════════════════════════════════ -->
+  <div class="ai-questions-section" id="aiQuestionsSection">
+    <div class="ai-questions-header">
+      <div class="ai-questions-header-left">
+        <div class="ai-q-icon"><i class="fas fa-robot"></i></div>
+        <div>
+          <div class="ai-q-title">AI-Generated Practice Questions</div>
+          <div class="ai-q-sub" id="aiQSub">Click any question to reveal answer & explanation</div>
+        </div>
+      </div>
+      <div class="ai-q-count-badge" id="aiQCountBadge">50 Questions</div>
+    </div>
+    <div id="aiQuestionsBody"></div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   QUESTION BANK
+══════════════════════════════════════════ */
+const QUESTION_BANK = {
+  quantitative: [
+    { q:'A train travels 60 km in 1 hour. How far will it travel in 3.5 hours?', options:['180 km','200 km','210 km','220 km'], answer:2 },
+    { q:'Find 15% of 340.', options:['48','51','54','57'], answer:1 },
+    { q:'If a = 4 and b = 7, find 2a + 3b.', options:['26','27','28','29'], answer:3 },
+    { q:'What is the LCM of 12 and 18?', options:['24','36','48','54'], answer:1 },
+    { q:'Simple Interest on ₹2000 at 5% per annum for 3 years?', options:['₹250','₹300','₹350','₹400'], answer:1 },
+    { q:'A shopkeeper sells an item at 20% profit. If cost is ₹500, selling price is?', options:['₹580','₹590','₹600','₹620'], answer:2 },
+    { q:'What is 12² + 5²?', options:['144','164','169','174'], answer:2 },
+    { q:'If 3x = 27, what is x?', options:['7','8','9','10'], answer:2 },
+    { q:'Average of 10, 20, 30, 40, 50?', options:['25','30','35','40'], answer:1 },
+    { q:'A pipe fills a tank in 4 hours. What fraction is filled in 1.5 hours?', options:['1/4','3/8','1/2','5/8'], answer:1 },
+  ],
+  logical: [
+    { q:'If all Roses are Flowers and all Flowers are Plants, are all Roses Plants?', options:['Yes','No','Cannot determine','Partially'], answer:0 },
+    { q:'Complete the series: 2, 6, 12, 20, __', options:['28','30','32','36'], answer:1 },
+    { q:'Odd one out: Apple, Mango, Carrot, Banana', options:['Apple','Mango','Carrot','Banana'], answer:2 },
+    { q:'If BOOK = 2-15-15-11, what is CAT?', options:['3-1-20','3-2-20','4-1-20','3-1-19'], answer:0 },
+    { q:'A is taller than B. B is taller than C. Who is shortest?', options:['A','B','C','Cannot determine'], answer:2 },
+    { q:'Mirror image of "p" is?', options:['q','d','b','p'], answer:1 },
+    { q:'Series: 1, 4, 9, 16, __', options:['20','24','25','30'], answer:2 },
+    { q:'If Monday is 2 days after Saturday, what day is 3 days before Friday?', options:['Monday','Tuesday','Wednesday','Thursday'], answer:1 },
+    { q:'Find the missing: 3:9 :: 5:?', options:['15','20','25','30'], answer:2 },
+    { q:'If South-West is 225°, what direction is 135°?', options:['North-East','South-East','North-West','South-West'], answer:1 },
+  ],
+  verbal: [
+    { q:'Choose the synonym of BENEVOLENT:', options:['Cruel','Kind','Lazy','Brave'], answer:1 },
+    { q:'Choose the antonym of TRANSPARENT:', options:['Clear','Opaque','Visible','Bright'], answer:1 },
+    { q:'Fill in: He __ to school every day.', options:['go','goes','going','gone'], answer:1 },
+    { q:'Identify the error: "She don\'t like apples."', options:['She','don\'t','like','apples'], answer:1 },
+    { q:'Choose the correct spelling:', options:['Accomodate','Accommodate','Acommodate','Accommadate'], answer:1 },
+    { q:'Passive voice of "She writes a letter":', options:['A letter is written by her.','A letter was written by her.','A letter has been written.','A letter written by her.'], answer:0 },
+    { q:'One word for "Fear of water":', options:['Claustrophobia','Hydrophobia','Acrophobia','Xenophobia'], answer:1 },
+    { q:'Choose the idiom meaning "to be in difficulty":', options:['In hot water','On thin ice','Under the weather','Bite the bullet'], answer:0 },
+    { q:'Indirect speech: He said, "I am happy." →', options:['He said he is happy.','He said he was happy.','He told he was happy.','He says he was happy.'], answer:1 },
+    { q:'Choose the correctly punctuated sentence:', options:['"Its a dog" he said.','Its a dog, he said.',"It's a dog, he said.",'Its a dog he said.'], answer:2 },
+  ],
+  arrays: [
+    { q:'What is the time complexity of accessing an element in an array by index?', options:['O(n)','O(log n)','O(1)','O(n²)'], answer:2 },
+    { q:'Which of the following finds the maximum element in an unsorted array?', options:['Binary search','Linear scan','Jump search','Interpolation search'], answer:1 },
+    { q:'Array: [3,1,4,1,5,9,2,6]. What is arr[4]?', options:['1','5','9','2'], answer:1 },
+    { q:'What happens when you access an out-of-bounds index in C?', options:['Returns 0','Returns null','Undefined behavior','Throws exception'], answer:2 },
+    { q:'Reverse of [1,2,3,4,5] is:', options:['[5,4,3,2,1]','[1,2,3,4,5]','[5,3,1,2,4]','[2,4,1,3,5]'], answer:0 },
+    { q:'Two-sum problem asks you to find:', options:['Two elements with max product','Two elements that sum to target','Max subarray','Min element pair'], answer:1 },
+    { q:"Kadane's algorithm solves:", options:['Sorting','Maximum subarray sum','Binary search','Two pointers'], answer:1 },
+    { q:'Which data structure uses contiguous memory?', options:['Linked list','Tree','Array','Graph'], answer:2 },
+    { q:'Time complexity of inserting at beginning of array (size n)?', options:['O(1)','O(log n)','O(n)','O(n²)'], answer:2 },
+    { q:'Merge of two sorted arrays of size m and n has complexity:', options:['O(m)','O(n)','O(m+n)','O(m*n)'], answer:2 },
+  ],
+  strings: [
+    { q:'Length of string "Hello World"?', options:['10','11','12','9'], answer:1 },
+    { q:'Which function reverses a string in Python?', options:['str.reverse()','reversed(str)','str[::-1]','str.flip()'], answer:2 },
+    { q:'Palindrome check time complexity (length n)?', options:['O(1)','O(log n)','O(n)','O(n²)'], answer:2 },
+    { q:'"abcabc" — how many unique characters?', options:['3','4','5','6'], answer:0 },
+    { q:'Anagram of "listen" is:', options:['silent','listen','enlist','tinsel'], answer:0 },
+    { q:'Which algorithm finds pattern in string efficiently?', options:['Bubble sort','KMP algorithm','Binary search','DFS'], answer:1 },
+    { q:'String concatenation of "Hello" + " " + "World" = ?', options:['HelloWorld','Hello World','Hello  World','helloworld'], answer:1 },
+    { q:"ASCII value of 'A' is:", options:['65','97','64','66'], answer:0 },
+    { q:'Count of vowels in "Placement"?', options:['2','3','4','5'], answer:1 },
+    { q:'In Java, strings are:', options:['Mutable','Immutable','Both','Neither'], answer:1 },
+  ],
+  sorting: [
+    { q:'Best case time complexity of Bubble Sort?', options:['O(n²)','O(n log n)','O(n)','O(1)'], answer:2 },
+    { q:'Which sorting algorithm uses divide and conquer?', options:['Bubble sort','Insertion sort','Merge sort','Selection sort'], answer:2 },
+    { q:'Worst case of Quick Sort?', options:['O(n)','O(n log n)','O(n²)','O(log n)'], answer:2 },
+    { q:'Which sort is stable?', options:['Quick sort','Heap sort','Merge sort','Selection sort'], answer:2 },
+    { q:'Space complexity of Merge Sort?', options:['O(1)','O(log n)','O(n)','O(n²)'], answer:2 },
+    { q:'Insertion sort is best suited for:', options:['Large random data','Nearly sorted data','Reverse sorted data','All equal elements'], answer:1 },
+    { q:'Selection sort always makes __ swaps for n elements:', options:['n','n-1','n/2','n²'], answer:1 },
+    { q:'Which sorting has best average time complexity?', options:['Bubble sort','Insertion sort','Selection sort','Merge sort'], answer:3 },
+    { q:'Counting sort works best when:', options:['Data is random','Data range is small','Data is large','Data is strings'], answer:1 },
+    { q:'Heap sort uses which data structure?', options:['Stack','Queue','Heap','Tree'], answer:2 },
+  ],
+  tcs_numerical: [],
+  tcs_verbal: [],
+  tcs_programming: [],
+  tcs_coding: [],
+  tcs_data: [],
+};
+
+const TOPIC_META = {
+  quantitative:    { label:'Quantitative Aptitude' },
+  logical:         { label:'Logical Reasoning' },
+  verbal:          { label:'Verbal Ability' },
+  arrays:          { label:'Arrays' },
+  strings:         { label:'Strings' },
+  sorting:         { label:'Sorting Algorithms' },
+  tcs_numerical:   { label:'Numerical Ability' },
+  tcs_verbal:      { label:'Verbal Reasoning' },
+  tcs_programming: { label:'Programming Logic' },
+  tcs_coding:      { label:'Coding' },
+  tcs_data:        { label:'Data Interpretation' },
+};
+
+const TIPS = {
+  quantitative:    ['Revise HCF, LCM, percentages, and ratio & proportion.','Practice 10 arithmetic problems daily.','Use shortcut methods for multiplication and division.'],
+  logical:         ['Solve puzzles and series completion exercises daily.','Practice Venn diagrams and syllogisms.','Improve speed by timing yourself on 10 problems.'],
+  verbal:          ['Read newspapers to improve vocabulary and grammar.','Practice fill-in-the-blank and error detection questions.','Learn 10 new words with usage examples every day.'],
+  arrays:          ['Implement array problems from LeetCode Easy.','Master two-pointer and sliding window techniques.','Revise time complexity of array operations.'],
+  strings:         ['Practice anagram, palindrome, and substring problems.','Learn KMP algorithm for pattern matching.','Implement string manipulation without built-in functions.'],
+  sorting:         ['Implement Bubble, Merge, and Quick sort from scratch.','Understand when to use which sorting algorithm.','Focus on time and space complexity trade-offs.'],
+  tcs_numerical:   ['Revise profit & loss, time & work, and speed-distance.','Practice data sufficiency questions.','Use estimation to quickly eliminate wrong options.'],
+  tcs_verbal:      ['Focus on sentence correction and reading comprehension.','Practice spotting errors in complex sentences.','Learn common idioms and phrasal verbs.'],
+  tcs_programming: ['Practice pseudocode and algorithm tracing.','Revise OOP concepts with real code examples.','Understand recursion and iteration differences.'],
+  tcs_coding:      ['Solve 2 LeetCode problems daily.','Focus on array, string, and basic DP problems.','Review time complexity after each solution.'],
+  tcs_data:        ['Practice reading bar charts, pie charts, and line graphs.','Learn to calculate percentage change quickly.','Practice table-based data interpretation questions.'],
+};
+
+/* ══════════════════════════════════════════
+   PARSE URL PARAMS
+══════════════════════════════════════════ */
+const params         = new URLSearchParams(window.location.search);
+const score          = parseInt(params.get('score'))      || 0;
+const total          = parseInt(params.get('total'))      || 10;
+const topic          = params.get('topic')                || 'Practice Test';
+const topicSlug      = params.get('topicSlug')            || '';
+const violations     = parseInt(params.get('violations')) || 0;
+const pct            = Math.round((score / total) * 100);
+const answersParam   = params.get('answers')              || '';
+const studentAnswers = answersParam ? answersParam.split(',').map(Number) : [];
+
+/* ── Action buttons ── */
+document.getElementById('retryBtn').href     = topicSlug ? URL_TEST + '?topic=' + topicSlug : URL_TEST;
+document.getElementById('companiesBtn').href = URL_COMPANIES;
+document.getElementById('allTestsBtn').href  = URL_TEST;
+document.getElementById('dashboardBtn').href = URL_DASHBOARD;
+
+/* ══════════════════════════════════════════
+   SCORE RING
+══════════════════════════════════════════ */
+const circumference = 2 * Math.PI * 55;
+const offset        = circumference - (pct / 100) * circumference;
+const ringFill      = document.getElementById('ringFill');
+let ringColor = '#ef4444';
+if (pct >= 80) ringColor = '#22c55e';
+else if (pct >= 60) ringColor = '#0aa3b5';
+else if (pct >= 40) ringColor = '#f59e0b';
+setTimeout(() => { ringFill.style.strokeDashoffset = offset; ringFill.style.stroke = ringColor; }, 200);
+
+document.getElementById('scoreNum').textContent    = score;
+document.getElementById('scoreTotal').textContent  = '/' + total;
+document.getElementById('statCorrect').textContent = score;
+document.getElementById('statWrong').textContent   = total - score;
+document.getElementById('statPct').textContent     = pct + '%';
+
+const badge   = document.getElementById('gradeBadge');
+const heading = document.getElementById('resultHeading');
+const msg     = document.getElementById('resultMsg');
+if (pct >= 80) {
+  badge.className = 'grade-badge excellent';
+  document.getElementById('gradeText').textContent = '🏆 Excellent!';
+  heading.textContent = 'Outstanding Performance!';
+  msg.textContent = `You scored ${score}/${total} on ${topic}. You're well prepared for this section!`;
+} else if (pct >= 60) {
+  badge.className = 'grade-badge good';
+  document.getElementById('gradeText').textContent = '👍 Good';
+  heading.textContent = 'Good Job!';
+  msg.textContent = `You scored ${score}/${total} on ${topic}. A bit more practice and you'll nail it!`;
+} else if (pct >= 40) {
+  badge.className = 'grade-badge average';
+  document.getElementById('gradeText').textContent = '📈 Average';
+  heading.textContent = 'Keep Practising!';
+  msg.textContent = `You scored ${score}/${total} on ${topic}. Focus on the weak areas and try again.`;
+} else {
+  badge.className = 'grade-badge poor';
+  document.getElementById('gradeText').textContent = '💪 Needs Work';
+  heading.textContent = "Don't Give Up!";
+  msg.textContent = `You scored ${score}/${total} on ${topic}. Review the fundamentals and retry.`;
+}
+
+document.title = `Result: ${score}/${total} — ${topic}`;
+
+/* ══════════════════════════════════════════
+   ANSWER REVIEW
+══════════════════════════════════════════ */
+const questions     = QUESTION_BANK[topicSlug] || [];
+const optionLetters = ['A','B','C','D'];
+let reviewHTML = '';
+
+if (!questions.length) {
+  reviewHTML = `<p style="color:var(--muted);font-size:0.84rem;">No question data available for this topic.</p>`;
+} else {
+  questions.forEach((q, i) => {
+    const studentAns = studentAnswers.length > i ? studentAnswers[i] : -1;
+    const correctAns = q.answer;
+    const isSkipped  = studentAns === -1 || isNaN(studentAns);
+    const isCorrect  = !isSkipped && studentAns === correctAns;
+    const cardClass = isCorrect ? 'correct-ans' : (isSkipped ? 'skipped-ans' : 'wrong-ans');
+    const numClass  = isCorrect ? 'correct' : (isSkipped ? 'skipped' : 'wrong');
+    const iconName  = isCorrect ? 'fa-circle-check' : (isSkipped ? 'fa-circle-minus' : 'fa-circle-xmark');
+    const iconClass = isCorrect ? 'correct' : (isSkipped ? 'skipped' : 'wrong');
+    const optionsHTML = q.options.map((opt, idx) => {
+      let cls = '', badge2 = '';
+      if (idx === correctAns) { cls = 'correct-opt'; badge2 = `<span class="q-opt-badge">✓ Correct</span>`; }
+      else if (!isSkipped && idx === studentAns && !isCorrect) { cls = 'wrong-opt'; badge2 = `<span class="q-opt-badge">✗ Your answer</span>`; }
+      return `<div class="q-opt ${cls}"><div class="q-opt-label">${optionLetters[idx]}</div><span>${opt}</span>${badge2}</div>`;
+    }).join('');
+    const skippedHTML = isSkipped
+      ? `<div class="q-skipped-note"><i class="fas fa-triangle-exclamation"></i><span>Not answered. Correct: <strong>${optionLetters[correctAns]}: ${q.options[correctAns]}</strong></span></div>`
+      : '';
+    reviewHTML += `
+      <div class="q-review ${cardClass}">
+        <div class="q-review-header">
+          <div class="q-num-badge ${numClass}">${i+1}</div>
+          <div class="q-review-text">${q.q}</div>
+          <i class="fas ${iconName} q-status-icon ${iconClass}"></i>
+        </div>
+        <div class="q-options-grid">${optionsHTML}</div>
+        ${skippedHTML}
+      </div>`;
+  });
+}
+document.getElementById('answerReview').innerHTML = reviewHTML;
+
+/* ══════════════════════════════════════════
+   TIPS
+══════════════════════════════════════════ */
+const tips = TIPS[topicSlug] || ['Review the topic fundamentals.','Practice more questions daily.','Time yourself to improve speed.'];
+document.getElementById('tipsContainer').innerHTML = tips.map(t =>
+  `<div class="tip-row"><i class="fas fa-circle-check"></i><span>${t}</span></div>`
+).join('');
+
+/* ══════════════════════════════════════════
+   PROCTORING SUMMARY
+══════════════════════════════════════════ */
+const pIcon   = document.getElementById('proctorIcon');
+const pTitle  = document.getElementById('proctorTitle');
+const pDesc   = document.getElementById('proctorDesc');
+const pStatus = document.getElementById('proctorStatus');
+if (violations === 0) {
+  pIcon.style.background = 'var(--green-dim)'; pIcon.style.color = 'var(--green)';
+  pTitle.textContent = 'Session Verified';
+  pDesc.textContent  = 'AI Proctoring detected 0 violations. Session is fully trusted.';
+  pStatus.textContent = 'Trusted'; pStatus.className = 'proctor-status-pill status-trusted';
+} else if (violations < 3) {
+  pIcon.style.background = 'var(--yellow-dim)'; pIcon.style.color = 'var(--yellow)';
+  pTitle.textContent = 'Session Flagged';
+  pDesc.textContent  = `AI detected ${violations} minor violation(s). Score may be reviewed.`;
+  pStatus.textContent = 'Checked'; pStatus.className = 'proctor-status-pill status-trusted';
+} else {
+  pIcon.style.background = 'var(--red-dim)'; pIcon.style.color = 'var(--red)';
+  pTitle.textContent = 'Compromised Session';
+  pDesc.textContent  = `Multiple violations (${violations}) detected. This result is under review.`;
+  pStatus.textContent = 'Flagged'; pStatus.className = 'proctor-status-pill status-flagged';
+}
+
+/* ══════════════════════════════════════════════════════
+   AI QUESTION GENERATION
+   Calls AI API to generate 50 topic-specific
+   MCQs with options, correct answer, and explanation.
+   (Powered by Gemini)
+══════════════════════════════════════════════════════ */
+let aiQuestionsGenerated = false;
+
+async function generateAIQuestions() {
+  if (aiQuestionsGenerated) {
+    document.getElementById('aiQuestionsSection').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  const btn = document.getElementById('aiGenerateBtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+
+  const section = document.getElementById('aiQuestionsSection');
+  section.classList.add('visible');
+  document.getElementById('aiQuestionsBody').innerHTML = `
+    <div class="ai-loading-state">
+      <div class="ai-loading-pulse"><i class="fas fa-robot"></i></div>
+      <div class="ai-loading-text">AI is crafting 50 questions for you…</div>
+      <div class="ai-loading-sub">Generating unique ${topic} questions with detailed explanations</div>
+      <div class="ai-loading-bar"><div class="ai-loading-bar-fill"></div></div>
+    </div>`;
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const topicLabel = TOPIC_META[topicSlug]?.label || topic;
+
+  try {
+    const response = await fetch('/generate-ai-questions/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}',
+      },
+      body: JSON.stringify({ topic: topicLabel })
+    });
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (data.status !== 'success') throw new Error(data.message || 'Failed');
+    
+    const aiQs = data.questions;
+    if (!aiQs || !aiQs.length) throw new Error('No questions returned');
+
+    aiQuestionsGenerated = true;
+    renderAIQuestions(aiQs, topicLabel);
+
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.innerHTML = `<i class="fas fa-arrow-down btn-icon"></i> View Generated Questions`;
+    btn.onclick = () => document.getElementById('aiQuestionsSection').scrollIntoView({ behavior: 'smooth' });
+
+    document.getElementById('aiQCountBadge').textContent = `${aiQs.length} Questions`;
+    document.getElementById('aiQSub').textContent = `${aiQs.length} questions · Click any to reveal answer & explanation`;
+
+  } catch (err) {
+    console.error('AI generation error:', err);
+    document.getElementById('aiQuestionsBody').innerHTML = `
+      <div class="ai-error-state">
+        <div class="ai-error-icon"><i class="fas fa-circle-exclamation"></i></div>
+        <div class="ai-error-title">Generation Failed</div>
+        <div class="ai-error-sub">Something went wrong while generating questions. Please try again.</div>
+        <button class="ai-retry-btn" onclick="aiQuestionsGenerated=false; generateAIQuestions();">
+          <i class="fas fa-rotate-right"></i> Try Again
+        </button>
+      </div>`;
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.innerHTML = `<i class="fas fa-wand-magic-sparkles btn-icon"></i> Retry Generation`;
+  }
+}
+function renderAIQuestions(questions, topicLabel) {
+  const letters = ['A', 'B', 'C', 'D'];
+  let html = '<div class="ai-questions-body">';
+
+  questions.forEach((q, i) => {
+    const optionsHTML = (q.options || []).map((opt, idx) => {
+      const isCorrect = idx === q.correct;
+      return `
+        <div class="ai-q-opt ${isCorrect ? 'correct' : ''}">
+          <div class="ai-q-opt-letter">${letters[idx]}</div>
+          <span>${opt}</span>
+          ${isCorrect ? '<span class="ai-q-correct-badge">✓ Correct</span>' : ''}
+        </div>`;
+    }).join('');
+
+    html += `
+      <div class="ai-q-card" id="aiQCard${i}">
+        <div class="ai-q-card-header" onclick="toggleAIQuestion(${i})">
+          <div class="ai-q-num">${i + 1}</div>
+          <div class="ai-q-text">${q.question}</div>
+          <div class="ai-q-reveal-hint" id="aiQHint${i}">
+            <i class="fas fa-eye"></i> Reveal Answer
+          </div>
+        </div>
+        <div class="ai-q-answer-panel" id="aiQPanel${i}">
+          <div class="ai-q-answer-inner">
+            <div class="ai-q-options-list">${optionsHTML}</div>
+            <div class="ai-q-explanation">
+              <div class="ai-q-explanation-label">
+                <i class="fas fa-lightbulb"></i> Explanation
+              </div>
+              <div class="ai-q-explanation-text">${q.explanation || 'No explanation provided.'}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  html += '</div>';
+  document.getElementById('aiQuestionsBody').innerHTML = html;
+}
+
+function toggleAIQuestion(index) {
+  const card = document.getElementById(`aiQCard${index}`);
+  const hint = document.getElementById(`aiQHint${index}`);
+  const isRevealed = card.classList.toggle('revealed');
+  if (isRevealed) {
+    hint.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Answer';
+  } else {
+    hint.innerHTML = '<i class="fas fa-eye"></i> Reveal Answer';
+  }
+}
+</script>
+</body>
+</html>
